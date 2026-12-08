@@ -1,0 +1,690 @@
+{
+  "policy_id": "msmp-issue-severity",
+  "schema_version": "1.0.0",
+  "policy_version": "1.0.0",
+  "title": "会员空间平台问题分级标准（P0–P3）",
+  "document_no": "MSMP-OPS-SEV-001",
+  "effective_from": "2026-12-15",
+  "timezone": "Asia/Shanghai",
+  "owner_role": "ops_manager",
+  "approver_role": "tech_lead",
+  "business_calendar": {
+    "timezone": "Asia/Shanghai",
+    "workdays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "windows": [
+      [
+        "09:00",
+        "12:00"
+      ],
+      [
+        "13:00",
+        "18:00"
+      ]
+    ],
+    "business_minutes_per_day": 480
+  },
+  "roles": [
+    {
+      "id": "on_call_engineer",
+      "title": "一线值班工程师",
+      "authority": 1,
+      "kind": "internal",
+      "responsibility": "7×24 首响、初判、按运行手册执行标准处置动作，并按升级矩阵上报。"
+    },
+    {
+      "id": "module_owner",
+      "title": "模块负责人",
+      "authority": 1,
+      "kind": "internal",
+      "responsibility": "所辖模块（会员中台、CRM、工作台、小程序、官网、AI 工具）的定位、修复与排期。"
+    },
+    {
+      "id": "ops_manager",
+      "title": "运维经理",
+      "authority": 2,
+      "kind": "internal",
+      "responsibility": "值班编排、升级决策、影响面评估与对外沟通口径的组织。"
+    },
+    {
+      "id": "tech_lead",
+      "title": "技术负责人",
+      "authority": 3,
+      "kind": "internal",
+      "responsibility": "跨模块处置指挥、资源调配、P0/P1 复盘主持与技术方案拍板。"
+    },
+    {
+      "id": "iteration_owner",
+      "title": "迭代负责人",
+      "authority": 3,
+      "kind": "internal",
+      "responsibility": "P3 与体验类事项的迭代排期、容量取舍与验收安排。"
+    },
+    {
+      "id": "customer_project_lead",
+      "title": "客户项目负责人",
+      "authority": 4,
+      "kind": "customer",
+      "responsibility": "客户侧沟通、重大故障的最终决策、恢复确认与验收签字。"
+    }
+  ],
+  "channels": [
+    {
+      "id": "phone",
+      "title": "电话"
+    },
+    {
+      "id": "sms",
+      "title": "短信"
+    },
+    {
+      "id": "im_group",
+      "title": "企业微信群"
+    },
+    {
+      "id": "email",
+      "title": "邮件"
+    },
+    {
+      "id": "ticket",
+      "title": "工单系统"
+    }
+  ],
+  "levels": [
+    {
+      "id": "P0",
+      "rank": 0,
+      "name": "致命",
+      "label": "P0 致命",
+      "definition": "核心服务不可用、数据丢失或泄露、金额计算错误，或超过 10% 会员无法登录小程序；已造成或即将造成业务停摆、资金损失或合规风险，且不存在可执行的临时绕行方案。",
+      "criteria": [
+        "核心服务不可用：会员端、数据中台、工作台等核心链路整体不可用，且无绕行方案",
+        "超过 10% 会员无法登录小程序或无法完成核心业务动作",
+        "数据丢失、数据泄露或越权访问造成实质影响（含跨会员企业数据可见）",
+        "金额计算错误：储值、消费、分润、结算多算、少算或错账",
+        "生产数据库不可读写或核心依赖（缓存、网关）整体失效，导致业务停摆"
+      ],
+      "response": {
+        "value": 15,
+        "unit": "minute",
+        "clock": "calendar",
+        "label": "15 分钟",
+        "note": "7×24 计时，自工单创建起算"
+      },
+      "restore": {
+        "value": 4,
+        "unit": "hour",
+        "clock": "calendar",
+        "label": "4 小时内恢复服务",
+        "note": "7×24 计时；恢复指核心链路可用，允许降级运行"
+      },
+      "notify": {
+        "roles": [
+          "on_call_engineer",
+          "ops_manager",
+          "tech_lead",
+          "customer_project_lead"
+        ],
+        "channels": [
+          "phone",
+          "sms",
+          "im_group",
+          "email"
+        ],
+        "within_minutes": 15,
+        "note": "值班工程师 5 分钟内首响，15 分钟内完成四级通知；对外口径由客户项目负责人统一发布"
+      },
+      "postmortem": {
+        "required": true,
+        "due_business_days": 3,
+        "review_role": "tech_lead",
+        "fields": [
+          "时间线（发现、响应、恢复、关闭）",
+          "影响范围与受影响会员企业数量",
+          "根因与触发条件",
+          "处置与恢复过程",
+          "改进项、责任角色与完成期限",
+          "客户沟通记录"
+        ],
+        "note": "恢复后 3 个工作日内提交复盘，由技术负责人主持评审"
+      },
+      "examples": [
+        {
+          "scenario_id": "S01",
+          "summary": "小程序登录与会员中心整体不可用，约 35% 会员无法登录"
+        },
+        {
+          "scenario_id": "S02",
+          "summary": "储值消费金额计算错误，账单与订单金额不一致"
+        },
+        {
+          "scenario_id": "S03",
+          "summary": "会员企业通讯录导出越权，非授权账号可读取其他会员企业联系人"
+        }
+      ],
+      "summary": "核心服务不可用、数据丢失或泄露、金额错误、超过 10% 会员无法登录"
+    },
+    {
+      "id": "P1",
+      "rank": 1,
+      "name": "严重",
+      "label": "P1 严重",
+      "definition": "核心功能不可用但存在可执行的临时绕行方案；或发生批量数据错误、AI 工具输出越权内容，影响部分用户与单个业务域，尚未达到 P0 的业务停摆、资金损失或合规风险程度。",
+      "criteria": [
+        "核心功能不可用，但存在可执行的临时绕行方案（1 个工作日内可维持业务）",
+        "批量数据错误：单次影响 10 条及以上记录，可修复但需人工订正",
+        "AI 工具输出越权内容：跨会员企业数据、未授权结论或超出提问范围的信息",
+        "单个业务域不可用，影响部分用户的核心业务动作且无域内绕行",
+        "关键看板或报表数据延迟超过 1 个工作日，影响经营决策"
+      ],
+      "response": {
+        "value": 30,
+        "unit": "minute",
+        "clock": "calendar",
+        "label": "30 分钟",
+        "note": "7×24 计时，自工单创建起算"
+      },
+      "restore": {
+        "value": 1,
+        "unit": "business_day",
+        "clock": "business",
+        "label": "1 个工作日",
+        "note": "按工作时段计时，节假日顺延"
+      },
+      "notify": {
+        "roles": [
+          "on_call_engineer",
+          "ops_manager",
+          "tech_lead"
+        ],
+        "channels": [
+          "phone",
+          "im_group",
+          "ticket"
+        ],
+        "within_minutes": 30,
+        "note": "30 分钟内完成三级通知；批量数据错误须同时通知数据治理责任角色"
+      },
+      "postmortem": {
+        "required": true,
+        "due_business_days": 3,
+        "review_role": "tech_lead",
+        "fields": [
+          "时间线",
+          "影响数据范围与订正结果",
+          "根因分析",
+          "绕行方案有效性",
+          "改进项与完成期限"
+        ],
+        "note": "恢复后 3 个工作日内提交复盘，可与 P0 复盘合并评审"
+      },
+      "examples": [
+        {
+          "scenario_id": "S04",
+          "summary": "资源对接看板不可用，业务员改用导出 Excel 手工跟进商机"
+        },
+        {
+          "scenario_id": "S05",
+          "summary": "会员数据中台批量同步错误写入 1,240 条会员标签"
+        },
+        {
+          "scenario_id": "S06",
+          "summary": "AI 会议纪要助手输出其他会员企业的报价信息"
+        }
+      ],
+      "summary": "核心功能不可用但有绕行、批量数据错误、AI 越权输出"
+    },
+    {
+      "id": "P2",
+      "rank": 2,
+      "name": "一般",
+      "label": "P2 一般",
+      "definition": "非核心功能异常、个别数据错误或样式错乱影响操作；影响范围限于部分用户或单个用户，业务仍可通过绕行完成，不涉及资金与批量数据风险。",
+      "criteria": [
+        "非核心功能异常：辅助查询、导出、筛选、站内通知等不可用或报错",
+        "个别数据错误：单条记录错误，可人工修正且无扩散",
+        "样式错乱影响操作：需额外步骤（滚动、旋转、收起键盘）才能完成",
+        "单个用户无法完成某项业务动作，其他用户不受影响",
+        "性能问题：单个页面加载超过 5 秒但操作可完成"
+      ],
+      "response": {
+        "value": 4,
+        "unit": "business_hour",
+        "clock": "business",
+        "label": "4 个工作小时",
+        "note": "按工作时段计时，非工作时段顺延"
+      },
+      "restore": {
+        "value": 5,
+        "unit": "business_day",
+        "clock": "business",
+        "label": "5 个工作日",
+        "note": "按工作时段计时，节假日顺延"
+      },
+      "notify": {
+        "roles": [
+          "on_call_engineer",
+          "module_owner"
+        ],
+        "channels": [
+          "ticket",
+          "im_group"
+        ],
+        "within_minutes": 240,
+        "note": "工单系统自动通知模块负责人；同一模块 24 小时内重复 3 次自动提醒运维经理"
+      },
+      "postmortem": {
+        "required": false,
+        "due_business_days": null,
+        "review_role": null,
+        "fields": [],
+        "note": "不单独复盘，按迭代在质量回顾中汇总同类问题"
+      },
+      "examples": [
+        {
+          "scenario_id": "S07",
+          "summary": "单个会员的积分余额与实际不一致，人工核对后修正"
+        },
+        {
+          "scenario_id": "S08",
+          "summary": "招商工作台跟进记录筛选后列表偶发空白，刷新可恢复"
+        },
+        {
+          "scenario_id": "S09",
+          "summary": "部分 iOS 机型小程序场地预约提交按钮被键盘遮挡，收起键盘后可提交"
+        }
+      ],
+      "summary": "非核心功能异常、个别数据错误、样式错乱影响操作"
+    },
+    {
+      "id": "P3",
+      "rank": 3,
+      "name": "轻微",
+      "label": "P3 轻微",
+      "definition": "文案、样式、体验建议类问题；不影响业务办理与数据正确性，可在下个迭代评估并排期处理。",
+      "criteria": [
+        "文案错误：错别字、用词不当、多语言翻译不准确",
+        "样式与图标错位、间距异常，不影响操作与信息理解",
+        "交互体验建议：流程可精简、提示语可优化、操作路径可缩短",
+        "帮助文档、公告模板的措辞与排版改进",
+        "非功能性告警或日志噪音，无业务影响"
+      ],
+      "response": {
+        "value": 10,
+        "unit": "business_day",
+        "clock": "business",
+        "label": "下个迭代评估",
+        "note": "不晚于下一个迭代评审会（≤10 个工作日）"
+      },
+      "restore": {
+        "value": 30,
+        "unit": "business_day",
+        "clock": "business",
+        "label": "排期处理",
+        "note": "进入迭代排期，最迟 30 个工作日内处理"
+      },
+      "notify": {
+        "roles": [
+          "module_owner"
+        ],
+        "channels": [
+          "ticket"
+        ],
+        "within_minutes": 4800,
+        "note": "工单系统记录，迭代评审时统一评估，不单独通知"
+      },
+      "postmortem": {
+        "required": false,
+        "due_business_days": null,
+        "review_role": null,
+        "fields": [],
+        "note": "不要求复盘，纳入迭代体验优化清单"
+      },
+      "examples": [
+        {
+          "scenario_id": "S10",
+          "summary": "会员卡页面「尊享权益」误写为「尊享权意」"
+        },
+        {
+          "scenario_id": "S11",
+          "summary": "官网会员权益图标与文案错位，不影响浏览与报名"
+        },
+        {
+          "scenario_id": "S12",
+          "summary": "场地预约流程 4 步可合并为 3 步的体验建议"
+        }
+      ],
+      "summary": "文案、样式、体验建议"
+    }
+  ],
+  "escalation": {
+    "principle": "工单创建即开始计时；达到阈值仍未确认（unacknowledged）或仍未恢复（unresolved），系统自动按矩阵升级，无需人工触发。升级只改变处置责任角色，不改变问题级别。",
+    "threshold_definition": "阈值为自工单创建起的累计时间，升级后计时不重置；工作时段口径与各级响应、恢复时限一致。",
+    "steps": [
+      {
+        "id": "E-P0-1",
+        "level": "P0",
+        "step": 1,
+        "trigger": "unacknowledged",
+        "threshold": {
+          "value": 15,
+          "unit": "minute"
+        },
+        "from_role": "on_call_engineer",
+        "to_role": "ops_manager",
+        "action": "电话呼叫运维经理，同步影响面与初判结论",
+        "notify": [
+          "phone",
+          "sms",
+          "im_group"
+        ]
+      },
+      {
+        "id": "E-P0-2",
+        "level": "P0",
+        "step": 2,
+        "trigger": "unacknowledged",
+        "threshold": {
+          "value": 30,
+          "unit": "minute"
+        },
+        "from_role": "ops_manager",
+        "to_role": "tech_lead",
+        "action": "升级技术负责人指挥，启动跨模块协同",
+        "notify": [
+          "phone",
+          "sms",
+          "im_group",
+          "email"
+        ]
+      },
+      {
+        "id": "E-P0-3",
+        "level": "P0",
+        "step": 3,
+        "trigger": "unresolved",
+        "threshold": {
+          "value": 60,
+          "unit": "minute"
+        },
+        "from_role": "tech_lead",
+        "to_role": "customer_project_lead",
+        "action": "P0 超过 1 小时未恢复，升级客户项目负责人，启动客户侧应急沟通与恢复计划确认",
+        "notify": [
+          "phone",
+          "sms",
+          "im_group",
+          "email"
+        ]
+      },
+      {
+        "id": "E-P1-1",
+        "level": "P1",
+        "step": 1,
+        "trigger": "unacknowledged",
+        "threshold": {
+          "value": 30,
+          "unit": "minute"
+        },
+        "from_role": "on_call_engineer",
+        "to_role": "ops_manager",
+        "action": "通知运维经理接管协调",
+        "notify": [
+          "phone",
+          "im_group"
+        ]
+      },
+      {
+        "id": "E-P1-2",
+        "level": "P1",
+        "step": 2,
+        "trigger": "unresolved",
+        "threshold": {
+          "value": 1,
+          "unit": "business_day"
+        },
+        "from_role": "ops_manager",
+        "to_role": "tech_lead",
+        "action": "超过恢复时限未恢复，升级技术负责人并评估是否升为 P0",
+        "notify": [
+          "phone",
+          "im_group",
+          "email"
+        ]
+      },
+      {
+        "id": "E-P2-1",
+        "level": "P2",
+        "step": 1,
+        "trigger": "unacknowledged",
+        "threshold": {
+          "value": 4,
+          "unit": "business_hour"
+        },
+        "from_role": "module_owner",
+        "to_role": "ops_manager",
+        "action": "超时未响应，升级运维经理跟催",
+        "notify": [
+          "im_group",
+          "ticket"
+        ]
+      },
+      {
+        "id": "E-P2-2",
+        "level": "P2",
+        "step": 2,
+        "trigger": "unresolved",
+        "threshold": {
+          "value": 5,
+          "unit": "business_day"
+        },
+        "from_role": "ops_manager",
+        "to_role": "tech_lead",
+        "action": "超过恢复时限未恢复，升级技术负责人决策",
+        "notify": [
+          "im_group",
+          "email"
+        ]
+      },
+      {
+        "id": "E-P3-1",
+        "level": "P3",
+        "step": 1,
+        "trigger": "unassessed",
+        "threshold": {
+          "value": 10,
+          "unit": "business_day"
+        },
+        "from_role": "module_owner",
+        "to_role": "iteration_owner",
+        "action": "下个迭代仍未评估，升级迭代负责人纳入评审",
+        "notify": [
+          "ticket",
+          "im_group"
+        ]
+      },
+      {
+        "id": "E-P3-2",
+        "level": "P3",
+        "step": 2,
+        "trigger": "unscheduled",
+        "threshold": {
+          "value": 20,
+          "unit": "business_day"
+        },
+        "from_role": "iteration_owner",
+        "to_role": "customer_project_lead",
+        "action": "两个迭代未排期，升级客户项目负责人确认优先级",
+        "notify": [
+          "ticket",
+          "email"
+        ]
+      }
+    ]
+  },
+  "decision_tree": {
+    "entry": "q_data",
+    "axes": {
+      "scope": {
+        "label": "影响范围",
+        "values": {
+          "all": "全部用户，或超过 10% 会员无法完成核心业务动作",
+          "partial": "部分用户或单个业务域无法完成核心业务动作",
+          "single": "单个用户受影响，或仅展示与体验层问题（业务仍可完成）"
+        }
+      },
+      "workaround": {
+        "label": "是否有绕行方案",
+        "values": {
+          "none": "无绕行方案，业务无法完成",
+          "available": "存在临时绕行方案，或业务仍可完成"
+        }
+      },
+      "data_impact": {
+        "label": "是否涉及数据或金额",
+        "values": {
+          "breach_or_money": "数据泄露、不可逆数据丢失或金额计算错误",
+          "batch_or_ai": "批量数据错误（≥10 条）或 AI 工具越权输出",
+          "single_record": "个别数据错误（单条记录，可修正）",
+          "none": "不涉及数据与金额"
+        }
+      }
+    },
+    "nodes": [
+      {
+        "id": "q_data",
+        "kind": "question",
+        "axis": "data_impact",
+        "prompt": "是否涉及数据或金额？",
+        "branches": [
+          {
+            "when": "breach_or_money",
+            "next": "leaf_p0",
+            "rationale": "数据泄露、不可逆丢失与金额错账触发合规与资损红线，任何影响范围都按 P0 处置"
+          },
+          {
+            "when": "batch_or_ai",
+            "next": "leaf_p1",
+            "rationale": "批量数据错误与 AI 越权输出属于严重级，可修复但需人工订正与追溯"
+          },
+          {
+            "when": "single_record",
+            "next": "leaf_p2",
+            "rationale": "单条记录错误可修正且无扩散，按一般级处理"
+          },
+          {
+            "when": "none",
+            "next": "q_scope",
+            "rationale": "无数据与金额影响时，按影响范围与绕行能力判定"
+          }
+        ]
+      },
+      {
+        "id": "q_scope",
+        "kind": "question",
+        "axis": "scope",
+        "prompt": "影响范围有多大？",
+        "branches": [
+          {
+            "when": "all",
+            "next": "q_wa_all",
+            "rationale": "全部用户受影响，按是否存在绕行区分 P0 与 P1"
+          },
+          {
+            "when": "partial",
+            "next": "q_wa_partial",
+            "rationale": "部分用户或单个业务域受影响，按绕行能力区分 P1 与 P2"
+          },
+          {
+            "when": "single",
+            "next": "q_wa_single",
+            "rationale": "单个用户或展示层，按绕行能力区分 P2 与 P3"
+          }
+        ]
+      },
+      {
+        "id": "q_wa_all",
+        "kind": "question",
+        "axis": "workaround",
+        "prompt": "是否存在临时绕行方案？",
+        "branches": [
+          {
+            "when": "none",
+            "next": "leaf_p0",
+            "rationale": "全部用户受影响且无绕行，核心服务不可用"
+          },
+          {
+            "when": "available",
+            "next": "leaf_p1",
+            "rationale": "全部用户受影响但有绕行，核心功能可临时替代"
+          }
+        ]
+      },
+      {
+        "id": "q_wa_partial",
+        "kind": "question",
+        "axis": "workaround",
+        "prompt": "是否存在临时绕行方案？",
+        "branches": [
+          {
+            "when": "none",
+            "next": "leaf_p1",
+            "rationale": "部分用户核心动作不可用且无绕行"
+          },
+          {
+            "when": "available",
+            "next": "leaf_p2",
+            "rationale": "部分用户受影响但业务可绕行完成"
+          }
+        ]
+      },
+      {
+        "id": "q_wa_single",
+        "kind": "question",
+        "axis": "workaround",
+        "prompt": "是否存在临时绕行方案？",
+        "branches": [
+          {
+            "when": "none",
+            "next": "leaf_p2",
+            "rationale": "单个用户业务动作不可用，影响有限"
+          },
+          {
+            "when": "available",
+            "next": "leaf_p3",
+            "rationale": "单个用户或展示层问题且业务可完成，按轻微级处理"
+          }
+        ]
+      },
+      {
+        "id": "leaf_p0",
+        "kind": "level",
+        "level": "P0",
+        "rationale": "命中 P0 定义：核心服务不可用、数据与资金红线，或大面积登录失败"
+      },
+      {
+        "id": "leaf_p1",
+        "kind": "level",
+        "level": "P1",
+        "rationale": "命中 P1 定义：核心功能不可用但有绕行，或批量数据错误、AI 越权输出"
+      },
+      {
+        "id": "leaf_p2",
+        "kind": "level",
+        "level": "P2",
+        "rationale": "命中 P2 定义：非核心功能异常、个别数据错误或单用户受影响"
+      },
+      {
+        "id": "leaf_p3",
+        "kind": "level",
+        "level": "P3",
+        "rationale": "命中 P3 定义：文案、样式与体验建议，不影响业务办理"
+      }
+    ]
+  }
+}

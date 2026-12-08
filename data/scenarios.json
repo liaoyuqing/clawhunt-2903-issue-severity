@@ -1,0 +1,187 @@
+{
+  "schema_version": "1.0.0",
+  "dataset": "fictional",
+  "note": "全部场景、企业名称与数量均为虚构测试数据，仅用于演示定级规则。",
+  "scenarios": [
+    {
+      "id": "S01",
+      "level": "P0",
+      "title": "小程序登录与会员中心整体不可用",
+      "module": "微信小程序会员端",
+      "scope_label": "约 35% 会员无法登录",
+      "description": "试运行期间小程序登录接口连续超时，会员中心白屏，约 35% 会员无法登录与预约场地，值班工程师确认无临时绕行入口。",
+      "inputs": {
+        "scope": "all",
+        "workaround": "none",
+        "data_impact": "none"
+      },
+      "anchor_criterion": "超过 10% 会员无法登录小程序或无法完成核心业务动作",
+      "decision_path": "q_data=none → q_scope=all → q_wa_all=none → P0"
+    },
+    {
+      "id": "S02",
+      "level": "P0",
+      "title": "储值消费金额计算错误",
+      "module": "会员数据中台与 CRM",
+      "scope_label": "部分会员账单异常",
+      "description": "会员储值余额扣减时把「分」按「元」换算，部分会员消费后被多扣 100 倍，账单与订单金额不一致；财务已发现 7 笔错账。",
+      "inputs": {
+        "scope": "partial",
+        "workaround": "available",
+        "data_impact": "breach_or_money"
+      },
+      "anchor_criterion": "金额计算错误：储值、消费、分润、结算多算、少算或错账",
+      "decision_path": "q_data=breach_or_money → P0"
+    },
+    {
+      "id": "S03",
+      "level": "P0",
+      "title": "会员企业通讯录导出越权泄露",
+      "module": "资源对接与商机流转",
+      "scope_label": "跨会员企业数据可见",
+      "description": "导出接口未校验 org_id，任一会员账号可下载其他会员企业的联系人清单（约 40 家），已确认 2 次异常下载记录。",
+      "inputs": {
+        "scope": "partial",
+        "workaround": "available",
+        "data_impact": "breach_or_money"
+      },
+      "anchor_criterion": "数据丢失、数据泄露或越权访问造成实质影响（含跨会员企业数据可见）",
+      "decision_path": "q_data=breach_or_money → P0"
+    },
+    {
+      "id": "S04",
+      "level": "P1",
+      "title": "资源对接看板不可用，业务员改用导出跟进",
+      "module": "资源对接与商机流转",
+      "scope_label": "全部招商业务员",
+      "description": "商机看板接口 500，全部业务员无法在系统内查看跟进队列；可导出 Excel 继续跟进，1 个工作日内业务不受阻。",
+      "inputs": {
+        "scope": "all",
+        "workaround": "available",
+        "data_impact": "none"
+      },
+      "anchor_criterion": "核心功能不可用，但存在可执行的临时绕行方案（1 个工作日内可维持业务）",
+      "decision_path": "q_data=none → q_scope=all → q_wa_all=available → P1"
+    },
+    {
+      "id": "S05",
+      "level": "P1",
+      "title": "会员标签批量同步错误写入 1,240 条",
+      "module": "会员数据中台与 CRM",
+      "scope_label": "部分会员企业",
+      "description": "标签同步任务因映射表版本不一致，把 1,240 条会员记录写入错误行业标签；数据可回溯订正，但需要人工核对。",
+      "inputs": {
+        "scope": "partial",
+        "workaround": "none",
+        "data_impact": "batch_or_ai"
+      },
+      "anchor_criterion": "批量数据错误：单次影响 10 条及以上记录，可修复但需人工订正",
+      "decision_path": "q_data=batch_or_ai → P1"
+    },
+    {
+      "id": "S06",
+      "level": "P1",
+      "title": "AI 会议纪要助手输出其他会员企业报价",
+      "module": "AI 辅助工具",
+      "scope_label": "单个会员企业会话",
+      "description": "AI 会议纪要助手在生成摘要时混入其他会员企业的报价单内容，越权输出 1 份报价；已停止该会话并清理缓存。",
+      "inputs": {
+        "scope": "partial",
+        "workaround": "available",
+        "data_impact": "batch_or_ai"
+      },
+      "anchor_criterion": "AI 工具输出越权内容：跨会员企业数据、未授权结论或超出提问范围的信息",
+      "decision_path": "q_data=batch_or_ai → P1"
+    },
+    {
+      "id": "S07",
+      "level": "P2",
+      "title": "单个会员积分余额显示不一致",
+      "module": "会员数据中台与 CRM",
+      "scope_label": "单个会员",
+      "description": "单个会员积分余额比流水汇总少 30 分，人工核对后可直接修正，无其他会员受影响。",
+      "inputs": {
+        "scope": "single",
+        "workaround": "none",
+        "data_impact": "single_record"
+      },
+      "anchor_criterion": "个别数据错误：单条记录错误，可人工修正且无扩散",
+      "decision_path": "q_data=single_record → P2"
+    },
+    {
+      "id": "S08",
+      "level": "P2",
+      "title": "跟进记录筛选偶发空白",
+      "module": "招商业务员工作台",
+      "scope_label": "部分业务员",
+      "description": "跟进记录按「本周」筛选时列表偶发空白，刷新一次即可恢复；数据未丢失，属非核心查询功能异常。",
+      "inputs": {
+        "scope": "partial",
+        "workaround": "available",
+        "data_impact": "none"
+      },
+      "anchor_criterion": "非核心功能异常：辅助查询、导出、筛选、站内通知等不可用或报错",
+      "decision_path": "q_data=none → q_scope=partial → q_wa_partial=available → P2"
+    },
+    {
+      "id": "S09",
+      "level": "P2",
+      "title": "iOS 小程序预约提交按钮被键盘遮挡",
+      "module": "微信小程序会员端",
+      "scope_label": "部分 iOS 会员",
+      "description": "部分 iOS 机型场地预约表单的提交按钮被虚拟键盘遮挡，会员收起键盘后可提交；样式问题影响操作但可绕行。",
+      "inputs": {
+        "scope": "partial",
+        "workaround": "available",
+        "data_impact": "none"
+      },
+      "anchor_criterion": "样式错乱影响操作：需额外步骤（滚动、旋转、收起键盘）才能完成",
+      "decision_path": "q_data=none → q_scope=partial → q_wa_partial=available → P2"
+    },
+    {
+      "id": "S10",
+      "level": "P3",
+      "title": "会员卡页面文案错别字",
+      "module": "微信小程序会员端",
+      "scope_label": "展示层",
+      "description": "会员卡页面「尊享权益」误写为「尊享权意」，不影响权益查看与使用。",
+      "inputs": {
+        "scope": "single",
+        "workaround": "available",
+        "data_impact": "none"
+      },
+      "anchor_criterion": "文案错误：错别字、用词不当、多语言翻译不准确",
+      "decision_path": "q_data=none → q_scope=single → q_wa_single=available → P3"
+    },
+    {
+      "id": "S11",
+      "level": "P3",
+      "title": "官网会员权益图标与文案错位",
+      "module": "官网",
+      "scope_label": "展示层",
+      "description": "官网会员权益区图标与文案上下错位 8px，浏览与报名流程不受影响。",
+      "inputs": {
+        "scope": "single",
+        "workaround": "available",
+        "data_impact": "none"
+      },
+      "anchor_criterion": "样式与图标错位、间距异常，不影响操作与信息理解",
+      "decision_path": "q_data=none → q_scope=single → q_wa_single=available → P3"
+    },
+    {
+      "id": "S12",
+      "level": "P3",
+      "title": "场地预约流程可精简的体验建议",
+      "module": "微信小程序会员端",
+      "scope_label": "体验建议",
+      "description": "会员建议把场地预约的 4 步合并为 3 步，减少一次确认；属体验优化，不涉及功能异常。",
+      "inputs": {
+        "scope": "single",
+        "workaround": "available",
+        "data_impact": "none"
+      },
+      "anchor_criterion": "交互体验建议：流程可精简、提示语可优化、操作路径可缩短",
+      "decision_path": "q_data=none → q_scope=single → q_wa_single=available → P3"
+    }
+  ]
+}

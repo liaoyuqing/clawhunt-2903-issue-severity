@@ -1,0 +1,60 @@
+{
+  "dataset": "fictional",
+  "note": "全部工单、企业名称与数量均为虚构测试数据。",
+  "tickets": [
+    {
+      "id": "T-1001",
+      "title": "小程序登录接口不可用，约 35% 会员无法登录",
+      "module": "微信小程序会员端",
+      "scope": "all",
+      "workaround": "none",
+      "data_impact": "none",
+      "reported_at": "2026-12-14T09:10:00+08:00"
+    },
+    {
+      "id": "T-1002",
+      "title": "储值消费金额按元换算多扣 100 倍",
+      "module": "会员数据中台与 CRM",
+      "scope": "partial",
+      "workaround": "available",
+      "data_impact": "breach_or_money",
+      "reported_at": "2026-12-14T14:05:00+08:00"
+    },
+    {
+      "id": "T-1003",
+      "title": "标签同步批量写错 1,240 条会员记录",
+      "module": "会员数据中台与 CRM",
+      "scope": "partial",
+      "workaround": "none",
+      "data_impact": "batch_or_ai",
+      "reported_at": "2026-12-11T16:40:00+08:00"
+    },
+    {
+      "id": "T-1004",
+      "title": "招商工作台跟进记录筛选偶发空白",
+      "module": "招商业务员工作台",
+      "scope": "partial",
+      "workaround": "available",
+      "data_impact": "none",
+      "reported_at": "2026-12-15T10:20:00+08:00"
+    },
+    {
+      "id": "T-1005",
+      "title": "会员卡页面文案错别字",
+      "module": "微信小程序会员端",
+      "scope": "single",
+      "workaround": "available",
+      "data_impact": "none",
+      "reported_at": "2026-12-16T11:00:00+08:00"
+    },
+    {
+      "id": "T-1006",
+      "title": "单个会员积分余额显示不一致",
+      "module": "会员数据中台与 CRM",
+      "scope": "single",
+      "workaround": "none",
+      "data_impact": "single_record",
+      "reported_at": "2026-12-14T10:30:00+08:00"
+    }
+  ]
+}

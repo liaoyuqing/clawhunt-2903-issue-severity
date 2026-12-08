@@ -43,7 +43,7 @@ class QuickReferencePdfTest(unittest.TestCase):
         self.assertAlmostEqual(float(box.height), 841.89, delta=1.0)
 
     def test_contains_four_levels_and_limits(self):
-        for token in ("P0", "P1", "P2", "P3", "15分钟", "30分钟", "4个工作小时", "10个工作日",
+        for token in ("P0", "P1", "P2", "P3", "15分钟", "30分钟", "4个工作小时", "下个迭代评估",
                       "4小时内恢复服务", "1个工作日", "5个工作日", "排期处理"):
             self.assertIn(token, self.text, "速查卡缺少 %s" % token)
 

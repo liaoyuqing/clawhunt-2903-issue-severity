@@ -319,7 +319,7 @@
         "unit": "business_day",
         "clock": "business",
         "label": "下个迭代评估",
-        "note": "不晚于下一个迭代评审会（≤10 个工作日）"
+        "note": "不晚于下一个迭代评审会；未评估按升级矩阵上报"
       },
       "restore": {
         "value": 30,

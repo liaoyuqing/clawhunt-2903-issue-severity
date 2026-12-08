@@ -1,4 +1,5 @@
 # 仅生成 PDF / PNG 资产与测试需要；校验与定级 CLI 只依赖 Python 标准库。
-reportlab>=4.0,<5
-matplotlib>=3.7,<4
-pypdf>=5.0,<7
+# 版本为本仓库实测通过的环境（Windows 11 + Python 3.11.9）。
+reportlab==4.3.0
+matplotlib==3.9.2
+pypdf==6.1.1

@@ -21,13 +21,16 @@
 | `tools/render_card.py` / `tools/render_tree.py` | 从 JSON 重新生成 PDF 速查卡 / PNG 决策树 |
 | `tools/sample_tickets.json` | 6 张虚构工单，供 CLI 演示与联调 |
 | `docs/integration.md` | 与工单系统、通知网关、升级调度的对接点与 mock 数据格式 |
-| `tests/` | 89 项单元测试，覆盖结构、时限、升级、决策树、场景、文档与资产 |
+| `tests/` | 91 项单元测试，覆盖结构、时限、升级、决策树、场景、文档、资产与依赖清单 |
 | `scripts/check.ps1` | 一键校验 + 全量测试（Windows PowerShell 5.1） |
 
 ## 快速开始
 
 ```powershell
-# 1. 校验数据与文档一致性（无需第三方依赖）
+# 0. 安装固定版本依赖（PDF/PNG 生成与 PDF 校验需要；validate 与定级 CLI 本身只用标准库）
+pip install -r requirements.txt
+
+# 1. 校验数据与文档一致性
 python tools\validate.py
 
 # 2. 给工单定级（使用仓库内虚构工单）
@@ -36,7 +39,10 @@ python tools\classify_issue.py --ticket tools\sample_tickets.json --id T-1001
 # 3. 全量测试
 python -m unittest discover -s tests
 
-# 4. 一键校验 + 测试
+# 4. 校验 PDF 为单页 A4
+python -c "from pypdf import PdfReader; r=PdfReader('assets/quick-reference-a4.pdf'); b=r.pages[0].mediabox; print(len(r.pages), float(b.width), float(b.height))"
+
+# 5. 一键校验 + 测试
 powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 ```
 
@@ -45,14 +51,21 @@ powershell -ExecutionPolicy Bypass -File scripts\check.ps1
 ## 重新生成图纸与速查卡
 
 ```powershell
-pip install -r requirements.txt
 python tools\render_card.py --out assets\quick-reference-a4.pdf
 python tools\render_tree.py  --out assets\decision-tree.png --dpi 200
 ```
 
-速查卡默认使用 Windows 自带的微软雅黑（`C:/Windows/Fonts/msyh.ttc`、`msyhbd.ttc`），
-决策树默认使用黑体（`C:/Windows/Fonts/simhei.ttf`）。其他环境可用环境变量
-`SEVERITY_CARD_FONT`、`SEVERITY_CARD_FONT_BOLD`、`SEVERITY_TREE_FONT` 指向可用的中文字体文件。
+生成前先执行 `pip install -r requirements.txt`，清单固定为实测通过的 reportlab 4.3.0、matplotlib 3.9.2、pypdf 6.1.1。
+
+### 中文字体（不是跨平台零配置）
+
+- 速查卡用 reportlab 的 `TTFont` 注册中文字体，默认读取 Windows 自带的微软雅黑 `C:/Windows/Fonts/msyh.ttc` 与粗体 `msyhbd.ttc`；
+- 决策树用 matplotlib 的 `font_manager` 注册字体，默认读取黑体 `C:/Windows/Fonts/simhei.ttf`；
+- 字体路径可用环境变量覆盖：`SEVERITY_CARD_FONT`（常规）、`SEVERITY_CARD_FONT_BOLD`（粗体）、`SEVERITY_TREE_FONT`（决策树）；
+- 换到 Linux 等没有上述字体的环境时，先安装 `fonts-noto-cjk`（Debian/Ubuntu：`apt-get install fonts-noto-cjk`），再把上述变量指向 `/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc` 等实际文件；
+- 缺字体时的失败长相：reportlab 抛 `TTFontFileError` 或 `OSError: can't open file`，生成直接失败；matplotlib 提示 `findfont: Font family ... not found` 并把中文画成方框，`tests/test_assets.py` 的 PDF 文本断言会因缺级别/缺时限而失败。
+
+因此 Windows 上默认可用，其他平台必须显式提供字体，不能假设零配置。
 
 ## 修改策略的正确顺序
 
